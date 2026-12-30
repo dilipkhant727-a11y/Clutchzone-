@@ -11,7 +11,7 @@ def me():
     user = current_user()
     db = get_db()
     wallet = db.execute('SELECT * FROM wallet_accounts WHERE user_id=?', (user['id'],)).fetchone()
-    teams = db.execute('''SELECT t.id, t.name, t.tag, t.status, t.tournament_id, tr.title as tournament_title, tr.mode, tr.match_time
+    teams = db.execute('''SELECT t.id, t.name, t.tag, t.status, t.tournament_id, tr.title as tournament_title, tr.mode, tr.match_time, (tr.entry_fee_per_player * tr.team_size) as fee_amount
                           FROM teams t JOIN tournaments tr ON tr.id=t.tournament_id
                           WHERE t.captain_user_id=? ORDER BY t.created_at DESC''', (user['id'],)).fetchall()
     payments = db.execute('''SELECT p.id, p.amount, p.utr, p.status, p.created_at, tr.title as tournament_title

@@ -143,3 +143,45 @@ def admin_add_results():
         db.rollback()
         return jsonify({'ok': False, 'error': 'Could not save results: ' + str(e)[:200]}), 400
     return jsonify({'ok': True, 'message': 'Results saved and prizes credited to winning team captains.'}), 201
+
+
+@bp.get('/admin/streams')
+@require_admin
+def admin_streams_list():
+    db = get_db()
+    rows = db.execute('SELECT * FROM streams ORDER BY created_at DESC').fetchall()
+    return jsonify({'ok': True, 'items': [dict(r) for r in rows]})
+
+
+@bp.patch('/admin/streams/<int:stream_id>')
+@require_admin
+@require_csrf
+def admin_update_stream(stream_id):
+    db = get_db()
+    s = db.execute('SELECT * FROM streams WHERE id=?', (stream_id,)).fetchone()
+    if not s:
+        return jsonify({'ok': False, 'error': 'Stream not found'}), 404
+    data = request.get_json(silent=True) or {}
+    title = (data.get('title') or s['title']).strip()
+    yt = (data.get('youtube_url') or s['youtube_url']).strip()
+    thumb = data.get('thumbnail_url', s['thumbnail_url'])
+    is_live = 1 if data.get('is_live', bool(s['is_live'])) else 0
+    restricted = 1 if data.get('restricted_elite_pro', bool(s['restricted_elite_pro'])) else 0
+    if not title or not _extract_youtube_id(yt):
+        return jsonify({'ok': False, 'error': 'Valid title and YouTube URL required.'}), 400
+    db.execute('UPDATE streams SET title=?, youtube_url=?, thumbnail_url=?, is_live=?, restricted_elite_pro=? WHERE id=?',
+               (title, yt, thumb, is_live, restricted, stream_id))
+    db.commit()
+    audit('stream_updated', 'stream', stream_id, title)
+    return jsonify({'ok': True})
+
+
+@bp.delete('/admin/streams/<int:stream_id>')
+@require_admin
+@require_csrf
+def admin_delete_stream(stream_id):
+    db = get_db()
+    db.execute('DELETE FROM streams WHERE id=?', (stream_id,))
+    db.commit()
+    audit('stream_deleted', 'stream', stream_id)
+    return jsonify({'ok': True})

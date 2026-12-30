@@ -224,6 +224,11 @@ def init_db(app):
         os.makedirs(os_dir, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
+    conn.executescript('''CREATE TABLE IF NOT EXISTS site_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );''')
     _migrate_legacy_columns(conn)
     # seed default membership plans (idempotent)
     existing = conn.execute('SELECT COUNT(*) as c FROM membership_plans').fetchone()[0]

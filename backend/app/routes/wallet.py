@@ -150,3 +150,13 @@ def admin_review_deposit(tx_id):
         return jsonify({'ok': False, 'error': 'Could not review deposit.'}), 500
     row = db.execute('SELECT * FROM wallet_transactions WHERE id=?', (tx_id,)).fetchone()
     return jsonify({'ok': True, 'item': dict(row)})
+
+
+@bp.get('/admin/deposits')
+@require_admin
+def admin_deposits():
+    db = get_db()
+    rows = db.execute('''SELECT w.*, u.name, u.email FROM wallet_transactions w
+                         JOIN users u ON u.id=w.user_id
+                         WHERE w.kind='deposit' ORDER BY w.created_at DESC LIMIT 200''').fetchall()
+    return jsonify({'ok': True, 'items': [dict(r) for r in rows]})

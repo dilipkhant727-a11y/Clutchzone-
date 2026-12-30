@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, timezone
 from flask import Blueprint, jsonify, request
 from ..db import get_db
 from ..security import require_login, require_admin, require_csrf, audit, current_user
@@ -21,7 +21,11 @@ def _parse_iso(v):
     if not v:
         return None
     try:
-        return datetime.fromisoformat(str(v).replace('Z', '+00:00'))
+        dt = datetime.fromisoformat(str(v).strip().replace('Z', '+00:00'))
+        if dt.tzinfo is not None:
+            return dt.astimezone(timezone.utc).replace(tzinfo=None)
+        # Naive input is treated as UTC
+        return dt
     except Exception:
         return None
 

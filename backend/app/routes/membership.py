@@ -112,3 +112,13 @@ def admin_review_membership(membership_id):
     audit('membership_reviewed', 'membership', membership_id, action)
     row = db.execute('SELECT * FROM memberships WHERE id=?', (membership_id,)).fetchone()
     return jsonify({'ok': True, 'item': dict(row)})
+
+
+@bp.get('/admin/list')
+@require_admin
+def admin_memberships():
+    db = get_db()
+    rows = db.execute('''SELECT m.*, u.name as user_name, u.email as user_email
+                         FROM memberships m JOIN users u ON u.id=m.user_id
+                         ORDER BY m.created_at DESC LIMIT 300''').fetchall()
+    return jsonify({'ok': True, 'items': [dict(r) for r in rows]})

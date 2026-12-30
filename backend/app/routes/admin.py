@@ -77,3 +77,15 @@ def audit_logs():
                          LEFT JOIN users u ON u.id=a.actor_user_id
                          ORDER BY a.created_at DESC LIMIT 500''').fetchall()
     return jsonify({'ok': True, 'items': [dict(r) for r in rows]})
+
+
+@bp.get('/teams/<int:team_id>')
+@require_admin
+def team_detail(team_id):
+    db = get_db()
+    team = db.execute('SELECT * FROM teams WHERE id=?', (team_id,)).fetchone()
+    if not team:
+        return jsonify({'ok': False, 'error': 'Team not found'}), 404
+    members = db.execute('SELECT * FROM team_members WHERE team_id=? ORDER BY id', (team_id,)).fetchall()
+    payments = db.execute('SELECT id, amount, utr, status, created_at FROM payments WHERE team_id=? ORDER BY created_at DESC', (team_id,)).fetchall()
+    return jsonify({'ok': True, 'team': dict(team), 'members': [dict(m) for m in members], 'payments': [dict(p) for p in payments]})

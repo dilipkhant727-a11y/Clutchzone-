@@ -6,6 +6,7 @@ from flask import Blueprint, jsonify, request, session, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from ..db import get_db
+from ..rate_limit import rate_limit
 from ..security import login_user, logout_user, current_user, require_login, csrf_token, require_csrf, audit, ensure_wallet
 
 bp = Blueprint('auth', __name__, url_prefix='/api/auth')
@@ -22,6 +23,7 @@ def get_csrf():
 
 
 @bp.post('/register')
+@rate_limit(max_hits=10, window_sec=300)
 @require_csrf
 def register():
     data = _json()
@@ -59,6 +61,7 @@ def register():
 
 
 @bp.post('/login')
+@rate_limit(max_hits=15, window_sec=300)
 @require_csrf
 def login():
     data = _json()
@@ -100,6 +103,7 @@ def me():
 
 
 @bp.post('/forgot-password')
+@rate_limit(max_hits=5, window_sec=300)
 @require_csrf
 def forgot_password():
     data = _json()
@@ -126,8 +130,11 @@ def forgot_password():
     db.execute('INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES (?,?,?)', (user['id'], token, expires))
     db.commit()
     # Dev-only visibility: do not expose token in API response. Log to server stdout.
-    if current_app.config.get('ENV') != 'production' and not os.environ.get('SMTP_HOST'):
-        current_app.logger.warning('DEV password reset token for user_id=%s: %s (expires %s)', user['id'], token, expires)
+    if not os.environ.get('SMTP_HOST'):
+        if os.environ.get('FLASK_ENV') != 'production':
+            current_app.logger.warning('DEV password reset token for user_id=%s: %s (expires %s)', user['id'], token, expires)
+        else:
+            current_app.logger.error('SMTP_HOST not configured: cannot deliver password reset email to user_id=%s', user['id'])
     return jsonify(generic)
 
 
@@ -153,7 +160,7 @@ def reset_password():
     if not row:
         return jsonify({'ok': False, 'error': 'Invalid or used token.'}), 400
     try:
-        exp = datetime.fromisoformat(row['expires_at'])
+        exp = datetime.fromisoformat(row['expires_at']).replace(tzinfo=None)
     except Exception:
         exp = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=1)
     if exp < datetime.now(timezone.utc).replace(tzinfo=None):

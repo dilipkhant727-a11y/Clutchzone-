@@ -1,8 +1,9 @@
 import os
 import uuid
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, jsonify, request, current_app, Response, send_file
 from werkzeug.utils import secure_filename
 from ..db import get_db
+from ..rate_limit import rate_limit
 from ..security import require_login, require_admin, require_csrf, audit, current_user
 
 bp = Blueprint('payments', __name__, url_prefix='/api/payments')
@@ -30,6 +31,7 @@ def config():
 
 @bp.post('/submit')
 @require_login
+@rate_limit(max_hits=20, window_sec=300)
 @require_csrf
 def submit():
     """Manual UPI submission: requires tournament_id, team_id, utr and screenshot."""
@@ -166,3 +168,46 @@ def admin_review(payment_id):
 
     row = db.execute('SELECT * FROM payments WHERE id=?', (payment_id,)).fetchone()
     return jsonify({'ok': True, 'payment': dict(row)})
+
+
+@bp.get('/qr.svg')
+@require_login
+def payment_qr():
+    """Generate real UPI payment QR (SVG) for a tournament. Verification is still manual."""
+    tid = request.args.get('tournament_id', type=int)
+    db = get_db()
+    t = db.execute('SELECT * FROM tournaments WHERE id=?', (tid,)).fetchone() if tid else None
+    if not t:
+        return jsonify({'ok': False, 'error': 'Valid tournament_id is required.'}), 400
+    amount = int(t['entry_fee_per_player']) * int(t['team_size'])
+    upi_id = current_app.config.get('UPI_ID')
+    upi_name = current_app.config.get('UPI_NAME') or 'ClutchZone'
+    from urllib.parse import quote
+    upi_link = f"upi://pay?pa={quote(str(upi_id))}&pn={quote(str(upi_name))}&am={amount}&cu=INR&tn={quote('Tournament ' + str(t['id']))}"
+    try:
+        import qrcode
+        import qrcode.image.svg
+        img = qrcode.make(upi_link, image_factory=qrcode.image.svg.SvgPathImage)
+        import io
+        buf = io.BytesIO()
+        img.save(buf)
+        svg_bytes = buf.getvalue()
+        return Response(svg_bytes, mimetype='image/svg+xml')
+    except Exception:
+        # Fallback: client can use link to generate/open UPI app on mobile
+        return jsonify({'ok': False, 'upi_link': upi_link, 'error': 'QR library not installed on server.'}), 501
+
+
+@bp.get('/<int:payment_id>/screenshot')
+@require_admin
+def payment_screenshot(payment_id):
+    """Admin-only secure serving of uploaded payment screenshots (no arbitrary path access)."""
+    db = get_db()
+    p = db.execute('SELECT screenshot_path FROM payments WHERE id=?', (payment_id,)).fetchone()
+    if not p or not p['screenshot_path']:
+        return jsonify({'ok': False, 'error': 'Screenshot not found'}), 404
+    fname = os.path.basename(p['screenshot_path'])
+    if fname != p['screenshot_path']:
+        return jsonify({'ok': False, 'error': 'Invalid file reference'}), 400
+    folder = current_app.config['UPLOAD_FOLDER']
+    return send_file(os.path.join(folder, fname), as_attachment=False)

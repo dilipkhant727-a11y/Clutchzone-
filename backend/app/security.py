@@ -25,14 +25,20 @@ def current_user():
 
 
 def login_user(user_row):
+    tok = session.get('_csrf')
     session.clear()
+    if tok:
+        session['_csrf'] = tok
     session['user_id'] = user_row['id']
     session['role'] = user_row['role']
     session.permanent = True
 
 
 def logout_user():
+    tok = session.get('_csrf')
     session.clear()
+    if tok:
+        session['_csrf'] = tok
 
 
 def require_login(fn):
