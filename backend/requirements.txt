@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+python-dotenv>=1.0,<2
+# Production (install on deploy target):
+# gunicorn>=21
+# psycopg[binary]>=3.1
