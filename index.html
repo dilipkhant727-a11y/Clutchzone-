@@ -10,14 +10,15 @@
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#090B0F" id="meta-theme-color">
   <meta name="color-scheme" content="dark light">
-  <link rel="canonical" href="https://clutchzone.gg/ffmax-2026">
+  <link rel="canonical" href="https://dilipkhant727-a11y.github.io/Clutchzone-/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ClutchZone 2026">
   <meta property="og:title" content="ClutchZone 2026 — Free Fire MAX Masters | ₹15 Lakh Prize Pool">
   <meta property="og:description" content="भारत का समर्पित Free Fire MAX LAN चैम्पियनशिप। अपनी स्क्वाड रजिस्टर करें, कस्टम रूम अनलॉक करें और Booyah का रास्ता पकड़ें।">
-  <meta property="og:image" content="assets/img/arena-hero.jpg">
+  <meta property="og:url" content="https://dilipkhant727-a11y.github.io/Clutchzone-/">
+  <meta property="og:image" content="https://dilipkhant727-a11y.github.io/Clutchzone-/assets/img/arena-hero.jpg">
   <meta property="og:image:alt" content="ClutchZone 2026 Free Fire MAX Championship Arena">
   <meta property="og:locale" content="hi_IN">
   <meta property="og:locale:alternate" content="en_IN">
@@ -26,7 +27,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ClutchZone 2026 — Free Fire MAX Masters">
   <meta name="twitter:description" content="₹15,00,000 Prize Pool • 48 Squad Slots • Live Broadcast &amp; Custom Lobby Passes">
-  <meta name="twitter:image" content="assets/img/arena-hero.jpg">
+  <meta name="twitter:image" content="https://dilipkhant727-a11y.github.io/Clutchzone-/assets/img/arena-hero.jpg">
+  <meta name="twitter:url" content="https://dilipkhant727-a11y.github.io/Clutchzone-/">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
@@ -69,7 +71,8 @@
       "name": "Yashobhoomi Convention Arena — Hall 3",
       "address": { "@type": "PostalAddress", "addressLocality": "New Delhi", "addressRegion": "Delhi", "country": "IN" }
     },
-    "organizer": { "@type": "Organization", "name": "ClutchZone Esports", "url": "https://clutchzone.gg" },
+    "url": "https://dilipkhant727-a11y.github.io/Clutchzone-/",
+    "organizer": { "@type": "Organization", "name": "ClutchZone Esports", "url": "https://dilipkhant727-a11y.github.io/Clutchzone-/" },
     "offers": {
       "@type": "Offer",
       "price": "50",
@@ -523,6 +526,65 @@
 
           <div class="room-right">
             <div id="room-vault" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION D: Real Backend Live Feed (honest static/offline fallback, never fake numbers) -->
+      <section class="section live-pulse-section" id="live-platform-pulse" aria-labelledby="lp-title">
+        <div class="container">
+          <div class="lp-shell" id="lp-shell" data-state="offline">
+            <div class="lp-head">
+              <div>
+                <p class="eyebrow" id="lp-eyebrow">LIVE SERVER FEED // डेटाबेस से सीधा</p>
+                <h2 class="section-title lp-title" id="lp-title">लाइव प्लेटफ़ॉर्म पल्स</h2>
+                <p class="section-sub" id="lp-sub">यह सेक्शन सीधे ClutchZone सर्वर डेटाबेस से जुड़ता है। सर्वर उपलब्ध न होने पर यहाँ कोई काल्पनिक आँकड़ा या नकली रैंकिंग नहीं दिखाई जाती।</p>
+              </div>
+              <div class="lp-head-actions">
+                <span class="lp-status-pill" id="lp-status-pill" role="status" aria-live="polite">
+                  <span class="lp-status-dot" aria-hidden="true"></span>
+                  <span id="lp-status-text">स्टैटिक / लोकल डेमो मोड</span>
+                </span>
+                <button type="button" class="btn btn-outline btn-sm" id="lp-retry-btn">कनेक्शन जाँचें</button>
+                <a href="/app" class="btn btn-accent btn-sm" id="lp-open-app" hidden>प्लेयर प्लेटफ़ॉर्म खोलें</a>
+              </div>
+            </div>
+
+            <div class="lp-offline-note" id="lp-offline-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+              <div>
+                <strong id="lp-offline-title">लाइव सर्वर अभी कनेक्ट नहीं है</strong>
+                <p id="lp-offline-text">ऊपर दिया गया ब्रैकेट, वॉलेट, रूम ID और रजिस्ट्रेशन आपके ब्राउज़र के लोकल डेमो डेटा (localStorage) पर चलते हैं। Flask सर्वर चालू होने पर यहाँ डेटाबेस के असली पंजीकृत खिलाड़ी, सर्वर टूर्नामेंट, आधिकारिक मैच परिणामों की लीडरबोर्ड और घोषणाएँ दिखाई देंगी।</p>
+              </div>
+            </div>
+
+            <div class="lp-live-wrap" id="lp-live-wrap" hidden>
+              <div class="lp-stats-grid" id="lp-stats-grid"></div>
+              <div class="lp-grid-main">
+                <div class="lp-panel">
+                  <div class="lp-panel-head"><h3 class="lp-h3" id="lp-tournaments-title">सर्वर टूर्नामेंट</h3><span class="lp-source-tag">DB</span></div>
+                  <div class="lp-list" id="lp-tournaments"></div>
+                </div>
+                <div class="lp-panel">
+                  <div class="lp-panel-head"><h3 class="lp-h3" id="lp-lb-title">सर्वर लीडरबोर्ड (शीर्ष 5)</h3><span class="lp-source-tag">DB</span></div>
+                  <div class="lp-lb-list" id="lp-leaderboard"></div>
+                </div>
+              </div>
+              <div class="lp-grid-community">
+                <div class="lp-panel">
+                  <div class="lp-panel-head"><h3 class="lp-h3" id="lp-ann-title">आधिकारिक घोषणाएँ</h3><span class="lp-source-tag">DB</span></div>
+                  <div class="lp-ann-list" id="lp-announcements"></div>
+                </div>
+                <div class="lp-panel">
+                  <div class="lp-panel-head"><h3 class="lp-h3" id="lp-comm-title">कम्युनिटी और आधिकारिक लिंक</h3><span class="lp-source-tag">LINKS</span></div>
+                  <p class="lp-muted" id="lp-comm-desc">एडमिन द्वारा सेट किए गए आधिकारिक सोशल मीडिया लिंक और असली प्लेयर प्लेटफ़ॉर्म।</p>
+                  <div class="lp-socials" id="lp-socials"></div>
+                  <div class="lp-account-cta">
+                    <a href="/app" class="btn btn-accent" id="lp-cta-player">असली अकाउंट / प्लेयर प्लेटफ़ॉर्म</a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -8,7 +8,9 @@ Static single-page website for the **ClutchZone 2026 Free Fire MAX** esports tou
 - Live match center, custom room/pass unlock flow
 - Knockout bracket, standings/MVP leaderboard, Booyah points calculator
 - Squad registration + wallet simulation (demo, localStorage-based)
-- No build step, no external runtime dependencies
+- Cinematic dark/metal/ember visual layer (`css/redesign.css`) + motion/HUD enhancer (`js/cinematic.js`), fully additive
+- **Live Platform Pulse** section on the classic home view: shows **real database stats, server tournaments, official leaderboard and announcements** only when a Flask backend responds at `/health`. Otherwise shows an explicit local-demo/offline notice with **zero fabricated live numbers**.
+- Locally embedded fonts only — **no external CDNs**, no build step
 
 ## Run locally
 ```sh
@@ -20,9 +22,12 @@ You can also open `index.html` directly (`file://`) — the site is designed to 
 
 ## Project structure
 - `index.html` — SPA markup
-- `css/` — styles (`styles.css`, `views.css`, `views-extra.css`, `fonts.css`)
-- `js/data.js` — game data + i18n strings
-- `js/app.js` — app logic/state
+- `css/` — styles (`styles.css`, `views.css`, `views-extra.css`, `redesign.css` additive layer, `fonts.css`)
+- `js/data.js` — game data + i18n strings (untouched)
+- `js/app.js` — app logic/state (untouched)
+- `js/backend-links.js` — `/health`-gated nav links to `/app` and `/admin`
+- `js/cinematic.js` — additive scroll reveal, pointer spotlight/parallax, back-to-top and real-API Live Platform Pulse controller
+- `robots.txt`, `sitemap.xml` — SEO crawler files (served both statically and by Flask)
 - `assets/` — images, fonts, favicon
 
 ## Full-stack mode (Flask backend — local dev)
@@ -51,9 +56,19 @@ Then open:
 - `http://localhost:5000/admin` — **Admin Control Center** (requires `role='admin'`):
   - Modules: Overview, Players, Tournaments, Teams, Payments (screenshot view + approve/reject), Wallet (deposits/withdrawals), Membership (edit future plan prices, review requests), Live Streams, Content (announcements, banners, social links), Prize & Results, Audit Logs.
 
+### Connecting the classic SPA (e.g. GitHub Pages) to an external backend
+
+By default the Live Platform Pulse section and `/app` links use the same origin. To point a separately hosted classic SPA (such as GitHub Pages) at a deployed Flask backend, add this meta tag inside `<head>` of `index.html` (or set `window.CZ_BACKEND_URL` before scripts load):
+
+```html
+<meta name="cz-backend-url" content="https://your-flask-backend-domain.example">
+```
+
+Also set `CORS_ORIGINS=https://dilipkhant727-a11y.github.io` in the backend environment so cross-origin public GETs are allowed. Use **HTTPS** for the backend when the static site is served over HTTPS (browsers block mixed HTTP content). Without these, an offline/static `file://` page cleanly stays in local demo mode.
+
 ### Tests
 ```sh
-# Unit/API tests (8 tests)
+# Unit/API tests (9 tests)
 PYTHONPATH=backend python3 -m unittest discover -s backend/tests -p 'test_*.py'
 
 # Live HTTP smoke test (spawns real Flask server and exercises cookies/CSRF/uploads)
@@ -65,4 +80,6 @@ python3 backend/tests/live_http_smoke.py
 - **Prize credits** happen only when an admin explicitly submits results/prize amounts.
 - SQLite is used in dev; Postgres requires a Postgres driver/migration layer before production deployment.
 - Forgot-password logs reset token to server console only in non-production when SMTP is not configured; email delivery needs SMTP settings.
-- Premium 3D/photorealistic artwork and full static SPA visual redesign are still separate tasks.
+- The classic SPA's own bracket, wallet and `CZ-DEMO-01` room unlock remain **localStorage demo features**; verified accounts, real payments and server-gated room credentials live in `/app` and `/admin`.
+- **SEO canonical / OG URLs** are set to `https://dilipkhant727-a11y.github.io/Clutchzone-/` (derived from `origin` remote). GitHub Pages has not been enabled/verified from here (git push still needs owner PAT/SSH credentials); update canonical/OG/`sitemap.xml`/`robots.txt` if deploying to a custom domain.
+- Photorealistic 3D character art is intentionally **not** fabricated; the hero uses original SVG/CSS HUD rings, perspective grid, embers and the existing local arena photo. Automatic Top-5 prize distribution and automatic 90/10 split engine are **not** implemented (admin enters result prize amounts explicitly).

@@ -37,3 +37,13 @@ def js_files(filename):
 @bp.get('/assets/<path:filename>')
 def asset_files(filename):
     return send_from_directory(str(PROJECT_ROOT / 'assets'), filename)
+
+
+@bp.get('/robots.txt')
+def robots_txt():
+    return send_from_directory(str(PROJECT_ROOT), 'robots.txt', mimetype='text/plain')
+
+
+@bp.get('/sitemap.xml')
+def sitemap_xml():
+    return send_from_directory(str(PROJECT_ROOT), 'sitemap.xml', mimetype='application/xml')

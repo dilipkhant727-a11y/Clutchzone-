@@ -29,11 +29,13 @@ These require owner action/credentials; they will NOT be faked or hardcoded:
 ### PHASE 1 — Inspect & backup (DONE)
 - Repo inspected, backup created, `.gitignore` added.
 
-### PHASE 2 — Visual redesign (SAFE, incremental)
-- Evolve existing SPA to premium AAA-inspired look (dark cinematic palette, glass/metal surfaces, neon accents, animated hero, better typography/layout).
-- Keep existing sections/content functional; add new sections (stats/modes/winners/leaderboard/community) backed by real API data or explicit "no data yet" states (never fake stats).
-- Mobile-first responsive, reduced-motion support, no horizontal overflow.
-- Add SEO/OG/favicon/sitemap/robots.
+### PHASE 2 — Visual redesign (DONE — additive Option B layer)
+- `css/redesign.css` loaded after `views-extra.css`; `js/cinematic.js` loaded after `backend-links.js`. `js/app.js` and `js/data.js` are byte-identical to pre-redesign HEAD; zero original IDs / `data-route` / `data-action` hooks removed.
+- Dark cinematic palette + light theme overrides, ember/gold gradients, glass-metal cards, HUD ring SVG + perspective grid + CSS embers, gradient hero title, elevated sticky header, styled countdown/metrics/bracket/standings/wallet/prize/vault/drawers/modals/toasts.
+- Live Platform Pulse section: `/health`-gated real API calls to `/api/stats`, `/api/tournaments/`, `/api/leaderboard`, `/api/site-content`; honest empty states for empty DB tables and honest offline/local-demo notice when server unreachable, on static hosting without `/health`, or on `file://`. Supports `window.CZ_BACKEND_URL` / `<meta name="cz-backend-url">` with CORS allowlist (`credentials: 'omit'` for public GETs).
+- SEO: `robots.txt` + `sitemap.xml` (+ Flask routes), absolute OG/Twitter/canonical URLs set to expected GitHub Pages URL (Pages enablement not yet verified; needs git push auth).
+- Verified via headless Chromium CDP: 30/30 functional/offline/file:// overflow checks + 17/17 cross-origin/contrast/Devanagari/zero-CDN checks, 9/9 backend unittests, live HTTP smoke test PASSED.
+- Not claimed: licensed photorealistic 3D character art (none added), live backend on GitHub Pages (requires deploying backend + setting `cz-backend-url` + `CORS_ORIGINS` + pushing site).
 
 ### PHASE 3 — Frontend pages (integrated SPA + backend-backed pages)
 - Keep SPA for public tournament experience.

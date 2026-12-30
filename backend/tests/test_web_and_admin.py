@@ -99,5 +99,37 @@ class WebAndAdminTest(unittest.TestCase):
         self.assertEqual(r.get_json()['announcements'][0]['title'], 'Hello')
         self.assertEqual(r.get_json()['social_links']['youtube'], 'https://youtube.com/@clutchzone')
 
+    def test_redesign_assets_and_seo_files(self):
+        for path, expected_type in (
+            ('/css/redesign.css', 'text/css'),
+            ('/js/cinematic.js', 'javascript'),
+            ('/robots.txt', 'text/plain'),
+            ('/sitemap.xml', 'xml'),
+        ):
+            r = self.player.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertIn(expected_type, r.headers.get('content-type', ''))
+            r.close()
+
+        r = self.player.get('/')
+        html = r.get_data(as_text=True)
+        r.close()
+        order = [
+            html.index('css/fonts.css'),
+            html.index('css/styles.css'),
+            html.index('css/views.css'),
+            html.index('css/views-extra.css'),
+            html.index('css/redesign.css'),
+        ]
+        self.assertEqual(order, sorted(order))
+        scripts = [
+            html.index('js/data.js'),
+            html.index('js/app.js'),
+            html.index('js/backend-links.js'),
+            html.index('js/cinematic.js'),
+        ]
+        self.assertEqual(scripts, sorted(scripts))
+        self.assertIn('id="lp-shell"', html)
+
 if __name__ == '__main__':
     unittest.main()

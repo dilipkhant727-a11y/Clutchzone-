@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /app
+Disallow: /admin.html
+Disallow: /platform.html
+Disallow: /backend/
+Disallow: /api/
+
+Sitemap: https://dilipkhant727-a11y.github.io/Clutchzone-/sitemap.xml
