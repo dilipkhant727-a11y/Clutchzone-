@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClutchZone Live Platform — Free Fire MAX</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/app">CLUTCH<span>ZONE</span> LIVE</a>
+      <nav aria-label="Platform navigation">
+        <button class="nav-btn active" data-tab="home">Home</button>
+        <button class="nav-btn" data-tab="tournaments">Tournaments</button>
+        <button class="nav-btn" data-tab="wallet">Wallet</button>
+        <button class="nav-btn" data-tab="membership">Membership</button>
+        <button class="nav-btn" data-tab="live">Live</button>
+        <button class="nav-btn" data-tab="leaderboard">Leaderboard</button>
+        <button class="nav-btn" data-tab="profile">Profile</button>
+      </nav>
+      <div class="row" id="auth-top"></div>
+      <a class="btn btn-sm" href="/">Classic Site</a>
+      <a class="btn btn-sm" href="/admin" id="admin-link" hidden>Admin</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="notice"></div>
+
+    <section id="tab-home">
+      <div class="hero">
+        <span class="badge ok">FREE FIRE MAX • REAL BACKEND</span>
+        <h1 class="mt">CLUTCHZONE 2026</h1>
+        <p>Play. Compete. Dominate. Real database tournaments, manual UPI verification (no fake auto-payment), and room credentials secured until 10 minutes before match time.</p>
+        <div class="row">
+          <button class="btn btn-primary" onclick="P.go('tournaments')">Join Tournament</button>
+          <button class="btn" onclick="P.go('live')">Watch Live</button>
+        </div>
+      </div>
+      <div class="grid-4" id="stats-grid"></div>
+      <div class="grid">
+        <div class="card">
+          <h3>Live Announcements</h3>
+          <div id="announcements"></div>
+        </div>
+        <div class="card">
+          <h3>Community &amp; Rules</h3>
+          <p class="muted">Entry fee default: ₹50/player (₹200 four-player squad, configurable per tournament). Captain pays via UPI and submits UTR + screenshot. Admin approves payment before confirming slot. Room ID &amp; password appear only to approved captains 10 minutes before match time.</p>
+          <div id="social-links" class="row mt"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tournaments" hidden>
+      <div class="row" style="justify-content:space-between">
+        <h2>Tournaments</h2>
+        <button class="btn btn-sm" onclick="P.loadTournaments()">Refresh</button>
+      </div>
+      <p class="muted">Solo / Duo / Squad / Clash Squad 4v4. Team slot confirms only after admin approves your UPI payment.</p>
+      <div class="grid mt" id="tournaments-list"></div>
+      <h3 class="mt">My Teams &amp; Payments</h3>
+      <div id="my-teams-payments" class="mt"></div>
+    </section>
+
+    <section id="tab-wallet" hidden>
+      <h2>Wallet</h2>
+      <p class="muted">All deposit/withdrawal requests require manual admin approval and are recorded in the audit log.</p>
+      <div id="wallet-box" class="mt"></div>
+    </section>
+
+    <section id="tab-membership" hidden>
+      <h2>Membership</h2>
+      <p class="muted">ELITE PRO unlocks restricted live streams when active. Prices shown are current admin-set prices.</p>
+      <div id="membership-plans" class="grid mt"></div>
+      <h3 class="mt">My Memberships</h3>
+      <div id="my-memberships" class="mt"></div>
+    </section>
+
+    <section id="tab-live" hidden>
+      <h2>Live &amp; Upcoming Streams</h2>
+      <p class="muted">YouTube Live embeds configured by admin (not native camera broadcasting).</p>
+      <div id="streams-list" class="grid mt"></div>
+    </section>
+
+    <section id="tab-leaderboard" hidden>
+      <h2>Leaderboard</h2>
+      <p class="muted">Real database rankings from declared tournament results. Empty until results exist.</p>
+      <div class="row mt">
+        <div style="max-width:180px"><label>Period</label><select id="lb-period" onchange="P.loadLeaderboard()"><option value="all">All time</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+        <div style="max-width:180px"><label>Sort by</label><select id="lb-sort" onchange="P.loadLeaderboard()"><option value="points">Points</option><option value="kills">Kills</option><option value="wins">Wins</option></select></div>
+      </div>
+      <div id="leaderboard-box" class="mt"></div>
+    </section>
+
+    <section id="tab-profile" hidden>
+      <h2>Profile &amp; Account</h2>
+      <div id="profile-box" class="mt"></div>
+    </section>
+  </main>
+
+  <footer class="foot">ClutchZone 2026 • UPI verification is manual • No real money is moved automatically by this software.</footer>
+
+  <div id="modal-root"></div>
+
+  <script src="{{ url_for('static', filename='platform.js') }}"></script>
+</body>
+</html>

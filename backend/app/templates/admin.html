@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClutchZone Admin Control Center</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/admin">CLUTCHZONE <span>ADMIN</span></a>
+      <nav aria-label="Admin modules" id="admin-nav" hidden>
+        <button class="nav-btn active" data-tab="overview">Overview</button>
+        <button class="nav-btn" data-tab="players">Players</button>
+        <button class="nav-btn" data-tab="tournaments">Tournaments</button>
+        <button class="nav-btn" data-tab="teams">Teams</button>
+        <button class="nav-btn" data-tab="payments">Payments</button>
+        <button class="nav-btn" data-tab="wallet">Wallet</button>
+        <button class="nav-btn" data-tab="membership">Membership</button>
+        <button class="nav-btn" data-tab="live">Live Stream</button>
+        <button class="nav-btn" data-tab="content">Content</button>
+        <button class="nav-btn" data-tab="prizes">Prize &amp; Results</button>
+        <button class="nav-btn" data-tab="audit">Audit Logs</button>
+      </nav>
+      <div class="row" id="admin-auth-box"></div>
+      <a class="btn btn-sm" href="/app">Player App</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="notice"></div>
+    <div id="auth-gate"></div>
+    <div id="admin-shell" hidden>
+      <section id="tab-overview"></section>
+      <section id="tab-players" hidden></section>
+      <section id="tab-tournaments" hidden></section>
+      <section id="tab-teams" hidden></section>
+      <section id="tab-payments" hidden></section>
+      <section id="tab-wallet" hidden></section>
+      <section id="tab-membership" hidden></section>
+      <section id="tab-live" hidden></section>
+      <section id="tab-content" hidden></section>
+      <section id="tab-prizes" hidden></section>
+      <section id="tab-audit" hidden></section>
+    </div>
+  </main>
+
+  <div id="modal-root"></div>
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
