@@ -224,6 +224,7 @@ def init_db(app):
         os.makedirs(os_dir, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
+    _migrate_legacy_columns(conn)
     # seed default membership plans (idempotent)
     existing = conn.execute('SELECT COUNT(*) as c FROM membership_plans').fetchone()[0]
     if existing == 0:
@@ -237,3 +238,25 @@ def init_db(app):
         )
     conn.commit()
     conn.close()
+
+
+def _migrate_legacy_columns(conn):
+    """Lightweight additive migrations for existing SQLite DBs created by earlier scaffold versions."""
+    additions = {
+        'tournaments': [('banner_url', 'TEXT')],
+        'teams': [('slot_number', 'INTEGER')],
+        'memberships': [('plan_code', 'TEXT')],
+    }
+    for table, cols in additions.items():
+        try:
+            existing = {r[1] for r in conn.execute(f'PRAGMA table_info({table})').fetchall()}
+        except Exception:
+            continue
+        for name, ctype in cols:
+            if name not in existing:
+                conn.execute(f'ALTER TABLE {table} ADD COLUMN {name} {ctype}')
+    # backfill memberships.plan_code from legacy memberships.plan if present
+    mcols = {r[1] for r in conn.execute('PRAGMA table_info(memberships)').fetchall()}
+    if 'plan' in mcols and 'plan_code' in mcols:
+        conn.execute('UPDATE memberships SET plan_code = plan WHERE plan_code IS NULL AND plan IS NOT NULL')
+    conn.commit()
