@@ -5,6 +5,8 @@ class SmokeTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ['DATABASE_URL'] = 'sqlite:///' + os.path.join(self.tmp.name, 'test.db')
         os.environ['SECRET_KEY'] = 'test-secret'
+        os.environ['ADMIN_EMAIL'] = ''
+        os.environ['ADMIN_PASSWORD'] = ''
         from app import create_app
         self.app = create_app()
         self.client = self.app.test_client()

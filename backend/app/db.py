@@ -7,7 +7,7 @@ def _sqlite_path(app):
     url = app.config['DATABASE_URL']
     prefix = 'sqlite:///'
     if not url.startswith(prefix):
-        raise RuntimeError('Only sqlite DATABASE_URL is supported in this dev build. Set Postgres-ready deploy separately.')
+        raise RuntimeError('Only sqlite DATABASE_URL is supported in this dev build. Configure Postgres separately for production.')
     return url[len(prefix):]
 
 
@@ -42,6 +42,16 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS tournaments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -58,6 +68,7 @@ CREATE TABLE IF NOT EXISTS tournaments (
     room_password TEXT,
     room_visible_minutes_before INTEGER NOT NULL DEFAULT 10,
     rules TEXT,
+    banner_url TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -67,8 +78,10 @@ CREATE TABLE IF NOT EXISTS teams (
     captain_user_id INTEGER NOT NULL,
     name TEXT NOT NULL,
     tag TEXT,
-    status TEXT NOT NULL DEFAULT 'pending', -- pending|approved|rejected
+    status TEXT NOT NULL DEFAULT 'pending', -- pending|approved|rejected|cancelled
+    slot_number INTEGER,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(tournament_id, name),
     FOREIGN KEY(tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
     FOREIGN KEY(captain_user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -122,10 +135,33 @@ CREATE TABLE IF NOT EXISTS wallet_transactions (
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS withdrawal_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    amount INTEGER NOT NULL,
+    upi_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending', -- pending|approved|rejected
+    admin_note TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TEXT,
+    reviewed_by INTEGER,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY(reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS membership_plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE, -- VIP|ELITE|ELITE_PRO
+    name TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    duration_days INTEGER NOT NULL DEFAULT 30,
+    active INTEGER NOT NULL DEFAULT 1
+);
+
 CREATE TABLE IF NOT EXISTS memberships (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    plan TEXT NOT NULL, -- VIP|ELITE|ELITE_PRO
+    plan_code TEXT NOT NULL,
     price INTEGER NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending', -- pending|active|expired|rejected
     starts_at TEXT,
@@ -134,11 +170,37 @@ CREATE TABLE IF NOT EXISTS memberships (
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS match_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tournament_id INTEGER NOT NULL,
+    team_id INTEGER NOT NULL,
+    rank INTEGER,
+    kills INTEGER NOT NULL DEFAULT 0,
+    placement_points INTEGER NOT NULL DEFAULT 0,
+    kill_points INTEGER NOT NULL DEFAULT 0,
+    total_points INTEGER NOT NULL DEFAULT 0,
+    booyah INTEGER NOT NULL DEFAULT 0,
+    prize_amount INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
+    FOREIGN KEY(team_id) REFERENCES teams(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS announcements (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     body TEXT NOT NULL,
     is_live INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS streams (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    youtube_url TEXT NOT NULL,
+    thumbnail_url TEXT,
+    is_live INTEGER NOT NULL DEFAULT 0,
+    restricted_elite_pro INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -162,5 +224,16 @@ def init_db(app):
         os.makedirs(os_dir, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
+    # seed default membership plans (idempotent)
+    existing = conn.execute('SELECT COUNT(*) as c FROM membership_plans').fetchone()[0]
+    if existing == 0:
+        conn.executemany(
+            'INSERT INTO membership_plans (code,name,price,duration_days,active) VALUES (?,?,?,?,1)',
+            [
+                ('VIP', 'VIP', 99, 30),
+                ('ELITE', 'ELITE', 199, 30),
+                ('ELITE_PRO', 'ELITE PRO', 499, 30),
+            ]
+        )
     conn.commit()
     conn.close()

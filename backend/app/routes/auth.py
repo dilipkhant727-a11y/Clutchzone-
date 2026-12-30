@@ -1,7 +1,7 @@
 import os
 import re
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from flask import Blueprint, jsonify, request, session, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -113,7 +113,7 @@ def forgot_password():
     if not user:
         return jsonify(generic)
     token = secrets.token_urlsafe(32)
-    expires = (datetime.utcnow() + timedelta(minutes=30)).isoformat()
+    expires = (datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=30)).isoformat()
     db.execute('''CREATE TABLE IF NOT EXISTS password_reset_tokens (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
@@ -155,8 +155,8 @@ def reset_password():
     try:
         exp = datetime.fromisoformat(row['expires_at'])
     except Exception:
-        exp = datetime.utcnow() - timedelta(seconds=1)
-    if exp < datetime.utcnow():
+        exp = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=1)
+    if exp < datetime.now(timezone.utc).replace(tzinfo=None):
         return jsonify({'ok': False, 'error': 'Token expired.'}), 400
     db.execute('UPDATE users SET password_hash=?, updated_at=CURRENT_TIMESTAMP WHERE id=?', (generate_password_hash(password), row['user_id']))
     db.execute('UPDATE password_reset_tokens SET used_at=CURRENT_TIMESTAMP WHERE id=?', (row['id'],))

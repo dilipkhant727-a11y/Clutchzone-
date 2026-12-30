@@ -1,7 +1,7 @@
 import functools
 import os
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from flask import session, jsonify, request, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -97,7 +97,7 @@ def ensure_wallet(user_id: int):
 
 
 def now_utc():
-    return datetime.utcnow()
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def parse_dt(value):
