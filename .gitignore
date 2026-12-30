@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+backend/.env
+*.sqlite3
+*.db
+instance/
+
+# Runtime uploads/logs
+backend/uploads/
+backend/logs/
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node (not used, but safe)
+node_modules/
